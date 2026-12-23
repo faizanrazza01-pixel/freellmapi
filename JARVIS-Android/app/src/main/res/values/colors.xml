@@ -1,0 +1,9 @@
+<resources>
+    <color name="jarvis_background_dark">#0D1117</color>
+    <color name="jarvis_background_surface">#1E2130</color>
+    <color name="jarvis_background_card">#2A2E36</color>
+    <color name="jarvis_accent_cyan">#00D4FF</color>
+    <color name="jarvis_accent_blue">#2A6FB4</color>
+    <color name="jarvis_accent_purple">#9B59B6</color>
+    <color name="jarvis_accent_orange">#FF7F3F</color>
+</resources>
