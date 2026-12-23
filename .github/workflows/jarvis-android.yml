@@ -30,7 +30,8 @@ jobs:
 
       - name: Set up Android SDK
         run: |
-          # Install cmdline-tools manually
+          # Install cmdline-tools manually - clean up any existing installation first
+          rm -rf /usr/local/lib/android/sdk/cmdline-tools/latest
           wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmdline-tools.zip
           unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
           mkdir -p /usr/local/lib/android/sdk/cmdline-tools/latest
@@ -94,7 +95,8 @@ jobs:
 
       - name: Set up Android SDK
         run: |
-          # Install cmdline-tools manually
+          # Install cmdline-tools manually - clean up any existing installation first
+          rm -rf /usr/local/lib/android/sdk/cmdline-tools/latest
           wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmdline-tools.zip
           unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
           mkdir -p /usr/local/lib/android/sdk/cmdline-tools/latest
