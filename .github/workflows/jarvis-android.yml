@@ -29,17 +29,16 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          api-level: 34
-          ndk-version: r27c
-          cmdline-tools-version: latest
-          emulator: false
-          build-tools: 34.0.0
-
-      - name: Accept Android licenses
         run: |
+          # Install cmdline-tools manually
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmdline-tools.zip
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+          mkdir -p /usr/local/lib/android/sdk/cmdline-tools/latest
+          mv /tmp/cmdline-tools/cmdline-tools/* /usr/local/lib/android/sdk/cmdline-tools/latest/
+          export PATH=$PATH:/usr/local/lib/android/sdk/cmdline-tools/latest/bin
+          # Accept licenses and install required packages
           yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;27.1.12297006" > /dev/null 2>&1
 
       - name: Set up Gradle 8.2
         uses: gradle/actions/setup-gradle@v4
@@ -58,6 +57,9 @@ jobs:
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
         working-directory: JARVIS-Android
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          PATH: ${{ env.PATH }}:/usr/local/lib/android/sdk/cmdline-tools/latest/bin:/usr/local/lib/android/sdk/platform-tools
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -67,6 +69,10 @@ jobs:
 
       - name: Run Unit Tests
         run: gradle testDebugUnitTest --no-daemon
+        working-directory: JARVIS-Android
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          PATH: ${{ env.PATH }}:/usr/local/lib/android/sdk/cmdline-tools/latest/bin:/usr/local/lib/android/sdk/platform-tools
 
   lint-check:
     name: Lint Check
@@ -87,17 +93,16 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          api-level: 34
-          ndk-version: r27c
-          cmdline-tools-version: latest
-          emulator: false
-          build-tools: 34.0.0
-
-      - name: Accept Android licenses
         run: |
+          # Install cmdline-tools manually
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmdline-tools.zip
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+          mkdir -p /usr/local/lib/android/sdk/cmdline-tools/latest
+          mv /tmp/cmdline-tools/cmdline-tools/* /usr/local/lib/android/sdk/cmdline-tools/latest/
+          export PATH=$PATH:/usr/local/lib/android/sdk/cmdline-tools/latest/bin
+          # Accept licenses and install required packages
           yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;27.1.12297006" > /dev/null 2>&1
 
       - name: Set up Gradle 8.2
         uses: gradle/actions/setup-gradle@v4
@@ -107,6 +112,10 @@ jobs:
 
       - name: Lint
         run: gradle lintDebug --no-daemon
+        working-directory: JARVIS-Android
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          PATH: ${{ env.PATH }}:/usr/local/lib/android/sdk/cmdline-tools/latest/bin:/usr/local/lib/android/sdk/platform-tools
 
       - name: Publish lint results
         uses: actions/upload-artifact@v4
@@ -117,3 +126,7 @@ jobs:
 
       - name: Run Unit Tests
         run: gradle testDebugUnitTest --no-daemon
+        working-directory: JARVIS-Android
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          PATH: ${{ env.PATH }}:/usr/local/lib/android/sdk/cmdline-tools/latest/bin:/usr/local/lib/android/sdk/platform-tools
