@@ -1,16 +1,30 @@
 package com.jarvis.assistant.integration
 
+import com.jarvis.assistant.data.local.room.entities.ChatMessageEntity
+import com.squareup.moshi.Json
+import com.squareup.moshi.Moshi
+import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
+import com.squareup.moshi.Types
 import okhttp3.MediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody
-import okhttp3.Response
-import com.squareup.moshi.Json
-import com.squareup.moshi.Moshi
-import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
-import com.jarvis.assistant.data.local.room.entities.ChatMessageEntity
-import com.jarvis.assistant.domain.models.ChatMessage
-import java.util.Map
+import okhttp3.MediaType.Companion.toMediaType
+
+data class FreeLLMAPIResponse(
+    @Json(name = "choices") val choices: List<Choice> = emptyList()
+)
+
+data class Choice(
+    @Json(name = "index") val index: Int = 0,
+    @Json(name = "message") val message: Message = Message("", ""),
+    @Json(name = "finish_reason") val finishReason: String? = null
+)
+
+data class Message(
+    @Json(name = "role") val role: String,
+    @Json(name = "content") val content: String
+)
 
 class ApiService(
     private val client: OkHttpClient = OkHttpClient(),
@@ -18,33 +32,43 @@ class ApiService(
         .add(KotlinJsonAdapterFactory())
         .build()
 ) {
-
     private val unifiedUrl = "http://localhost:3001/v1"
 
-    suspend fun streamChat(messages: List<ChatMessageEntity>, provider: String): String {
+    suspend fun streamChat(
+        messages: List<ChatMessageEntity>,
+        provider: String
+    ): String {
         val bodyJson = moshi.adapter(Map::class.java).toJson(
-            mapOf("model" to provider, "messages" to messages.map {
-                mapOf("role" to it.role, "content" to it.content)
-            })
+            mapOf(
+                "model" to provider,
+                "messages" to messages.map { entity ->
+                    mapOf(
+                        "role" to entity.role,
+                        "content" to entity.content
+                    )
+                }
+            )
         )
-        val requestBody = RequestBody.create(
-            bodyJson,
-            MediaType.get("application/json")!!
-        )
+
+        val requestBody = bodyJson.toRequestBody("application/json".toMediaType())
+
         val request = Request.Builder()
             .url("$unifiedUrl/chat/completions")
             .post(requestBody)
             .build()
-        try {
+
+        return try {
             client.newCall(request).execute().use { response ->
-                if (response.isSuccessful && response.body != null) {
-                    return parseResponse(response.body.string())
+                val responseBody = response.body
+                if (response.isSuccessful && responseBody != null) {
+                    parseResponse(responseBody.string())
+                } else {
+                    "Error: No response from AI"
                 }
             }
         } catch (e: Exception) {
-            // Return error message consistent with original behavior
+            "Error: No response from AI"
         }
-        return "Error: No response from AI"
     }
 
     suspend fun testConnection(provider: String): Boolean {
@@ -52,9 +76,11 @@ class ApiService(
             .url("$unifiedUrl/models")
             .get()
             .build()
+
         return try {
-            val response = client.newCall(request).execute()
-            response.isSuccessful && response.body != null
+            client.newCall(request).execute().use { response ->
+                response.isSuccessful && response.body != null
+            }
         } catch (e: Exception) {
             false
         }
@@ -62,36 +88,12 @@ class ApiService(
 
     private fun parseResponse(json: String): String {
         return try {
-            val response = moshi.adapter(FreeLLMAPIResponse::class.java).fromJson(json)
-            val content = response?.choices?.firstOrNull()?.message?.content
-            content ?: "Error: No response from AI"
+            val response: FreeLLMAPIResponse = moshi.adapter(FreeLLMAPIResponse::class.java).fromJson(json)
+
+            response.choices.firstOrNull()?.message?.content
+                ?: "Error: No response from AI"
         } catch (e: Exception) {
             "Error: ${e.message}"
         }
     }
-
-    private fun requestBody(map: Map<String, Any>): RequestBody {
-        return RequestBody.create(
-            moshi.adapter(Map::class.java).toJson(map),
-            MediaType.get("application/json")!!
-        )
-    }
 }
-
-// --- DTOs ---
-
-data class FreeLLMAPIResponse(
-    val choices: List<Choice> = emptyList()
-)
-
-data class Choice(
-    val index: Int = 0,
-    val message: Message = Message("", ""),
-    @Json(name = "finish_reason")
-    val finishReason: String? = null
-)
-
-data class Message(
-    val role: String,
-    val content: String
-)

@@ -3,12 +3,14 @@ package com.jarvis.assistant
 import android.app.Application
 import android.content.Context
 import android.content.Intent
+import androidx.core.content.ContextCompat
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 
 class JarvisApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        com.jarvis.assistant.service.NotificationHelper.createNotificationChannels(this)
         initializeSecureStorage()
     }
 

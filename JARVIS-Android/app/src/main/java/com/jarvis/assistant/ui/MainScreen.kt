@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.jarvis.assistant.ui.theme.JarvisTheme
+import com.jarvis.assistant.ui.components.JarvisOrb
 
 @Composable
 fun MainScreen(modifier: Modifier = Modifier) {

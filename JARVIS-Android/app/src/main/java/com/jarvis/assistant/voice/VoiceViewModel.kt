@@ -59,7 +59,7 @@ class VoiceViewModel(
         }
     }
 
-    private suspend fun processVoiceInput(text: String) {
+    private fun processVoiceInput(text: String) {
         viewModelScope.launch {
             val response = repository.streamChat(
                 messages = listOf(

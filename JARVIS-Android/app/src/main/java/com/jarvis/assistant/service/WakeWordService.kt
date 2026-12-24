@@ -19,11 +19,13 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import ai.picovoice.porcupine.Porcupine
 import ai.picovoice.porcupine.PorcupineException
 import java.io.File
@@ -119,7 +121,7 @@ class WakeWordService : Service() {
         val pendingIntent = PendingIntent.getActivity(
             this,
             0,
-            Intent(this, com.jarvis.assistant.MainActivity::class.java).apply {
+            Intent(this, com.jarvis.assistant.ui.MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
             },
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
@@ -142,7 +144,7 @@ class WakeWordService : Service() {
             PowerManager.PARTIAL_WAKE_LOCK,
             "WakeWordService::WakeLock"
         ).apply {
-            isReferenceCounted = false
+            setReferenceCounted(false)
             acquire()
         }
         Log.d(TAG, "Wake lock acquired")

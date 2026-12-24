@@ -9,11 +9,14 @@ import com.jarvis.assistant.domain.models.Reminder
 import com.jarvis.assistant.integration.ApiService
 import kotlinx.coroutines.flow.Flow
 
-abstract class Repository @Inject constructor(
+abstract class Repository(
     private val roomDatabase: JarvisDatabase,
     private val dataStore: Preferences,
     private val apiService: ApiService
 ) {
+    // Extension property to access dataStore preferences conveniently
+    val preferences: Preferences get() = dataStore
+} {
     // Conversation management
     abstract fun getConversations(): Flow<List<Conversation>>
     abstract fun insertConversation(conversation: Conversation)

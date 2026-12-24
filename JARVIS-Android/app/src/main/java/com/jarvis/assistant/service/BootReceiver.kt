@@ -3,7 +3,6 @@ package com.jarvis.assistant.service
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import androidx.core.app.NotificationManagerCompat
 
 /**
  * Boot receiver that restarts the wake-word service after system reboot.
@@ -12,8 +11,8 @@ import androidx.core.app.NotificationManagerCompat
 class BootReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        // Re-start the wake-word foreground service
-        val intent = Intent(context, com.jarvis.assistant.service.WakeWordService::class.java)
-        android.content.ContextCompat.startForegroundService(context, intent)
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        val serviceIntent = Intent(context, WakeWordService::class.java)
+        androidx.core.content.ContextCompat.startForegroundService(context, serviceIntent)
     }
 }

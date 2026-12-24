@@ -7,7 +7,6 @@ class JarvisInitApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         com.jarvis.assistant.service.NotificationHelper.createNotificationChannels(this)
-        // Initialize WorkManager for reminders
-        androidx.work.WorkManagerInitializer.initialize(this, null)
+        // WorkManager auto-initializes; no manual initialize needed
     }
 }

@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
  * Wrapper around Android SpeechRecognizer for speech-to-text.
  * Falls back gracefully if the system recognizer is unavailable.
  */
-class SpeechToText private constructor(
+class SpeechToText(
     private val context: Context
 ) {
 
@@ -27,7 +27,7 @@ class SpeechToText private constructor(
         override fun onBufferReceived(buffer: ByteArray) {}
         override fun onEndOfSpeech() {}
         override fun onError(error: Int) {
-            _error.value = SpeechToTextError(error)
+            _error.value = SpeechToTextError.Code(error)
         }
         override fun onResults(results: Bundle) {
             val matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)

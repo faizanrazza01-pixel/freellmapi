@@ -1,9 +1,10 @@
 package com.jarvis.assistant.voice
 
 import android.content.Context
+import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
-import androidx.core.os.LocaleCompat
+import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,7 +14,7 @@ import kotlinx.coroutines.launch
  * Wrapper around Android TextToSpeech for spoken responses.
  * Supports Hindi (hi-IN) and English (en-IN) language selection.
  */
-class Jtts private constructor(
+class Jtts(
     private val context: Context
 ) : TextToSpeech.OnInitListener {
 
@@ -33,7 +34,7 @@ class Jtts private constructor(
             override fun onDone(utteranceId: String?) {
                 _isSpeaking.value = false
             }
-            override fun onError(utteranceId: String?, errorCode: Int) {
+            override fun onError(utteranceId: String?) {
                 _isSpeaking.value = false
             }
         })
@@ -44,11 +45,19 @@ class Jtts private constructor(
     }
 
     fun speak(text: String, language: String = "en-IN", speed: Float = 1.0f) {
-        if (!tts.isLanguageAvailable(LocaleCompat.toLocale(android.util.Locale.forLanguageTag(language)))
-            .let { it != TextToSpeech.LANG_MISSING_DATA && it != TextToSpeech.LANG_NOT_SUPPORTED }) {
-            // Fall back to default
+        val locale = Locale.forLanguageTag(language)
+        val availability = tts.isLanguageAvailable(locale)
+
+        val selectedLocale = if (
+            availability == TextToSpeech.LANG_MISSING_DATA ||
+            availability == TextToSpeech.LANG_NOT_SUPPORTED
+        ) {
+            Locale("en", "IN")
+        } else {
+            locale
         }
-        tts.setLanguage(LocaleCompat.toLocale(android.util.Locale.forLanguageTag(language)))
+
+        tts.setLanguage(selectedLocale)
         tts.setSpeechRate(speed)
 
         val params = Bundle()

@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
@@ -16,6 +17,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jarvis.assistant.JarvisApp
@@ -70,7 +73,7 @@ fun MainScreen(
             Column(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontal
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
                     text = "Microphone Permission Required",
@@ -81,7 +84,7 @@ fun MainScreen(
                 Text(
                     text = "JARVIS needs microphone access for wake word detection",
                     fontSize = 16.sp,
-                    textAlign = androidx.compose.ui.text.TextAlign.Center,
+                    textAlign = TextAlign.Center,
                     modifier = Modifier.padding(horizontal = 32.dp)
                 )
                 androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(24.dp))
