@@ -16,7 +16,6 @@ abstract class Repository(
 ) {
     // Extension property to access dataStore preferences conveniently
     val preferences: Preferences get() = dataStore
-} {
     // Conversation management
     abstract fun getConversations(): Flow<List<Conversation>>
     abstract fun insertConversation(conversation: Conversation)
