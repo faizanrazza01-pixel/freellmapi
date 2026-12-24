@@ -35,7 +35,7 @@ class JarvisRepository(
         database.conversationDao().deleteConversation(conversation)
 
     suspend fun deleteConversationMessages(conversationId: Long): Int =
-        database.chatMessageDao().deleteConversationMessages(conversationId)
+        database.chatMessageDao().deleteConversation(conversationId)
 
     // Chat message management
     fun getMessages(conversationId: Long): Flow<List<ChatMessageEntity>> =

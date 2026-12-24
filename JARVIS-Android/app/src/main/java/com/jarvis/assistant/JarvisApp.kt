@@ -69,7 +69,7 @@ class JarvisApp : Application() {
      */
     fun startWakeWordService(context: Context) {
         val intent = Intent(context, com.jarvis.assistant.service.WakeWordService::class.java)
-        android.content.ContextCompat.startForegroundService(context, intent)
+        ContextCompat.startForegroundService(context, intent)
     }
 
     /**

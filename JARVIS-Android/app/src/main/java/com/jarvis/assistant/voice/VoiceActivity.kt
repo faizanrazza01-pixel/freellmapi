@@ -12,6 +12,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.Composable
@@ -52,10 +53,9 @@ class VoiceActivity : ComponentActivity() {
     }
 
     private fun initTextToSpeech() {
-        textToSpeech = TextToSpeech(this)
-        textToSpeech?.setOnUtteranceCompletionListener { _, status ->
+        textToSpeech = TextToSpeech(this) { status ->
             if (status == TextToSpeech.SUCCESS) {
-                // Ready to speak
+                textToSpeech?.language = java.util.Locale("en", "IN")
             }
         }
     }

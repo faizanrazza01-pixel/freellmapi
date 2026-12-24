@@ -88,7 +88,9 @@ class ApiService(
 
     private fun parseResponse(json: String): String {
         return try {
-            val response: FreeLLMAPIResponse = moshi.adapter(FreeLLMAPIResponse::class.java).fromJson(json)
+            val response = moshi.adapter(FreeLLMAPIResponse::class.java)
+                .fromJson(json)
+                ?: return "Error: Empty response from AI"
 
             response.choices.firstOrNull()?.message?.content
                 ?: "Error: No response from AI"

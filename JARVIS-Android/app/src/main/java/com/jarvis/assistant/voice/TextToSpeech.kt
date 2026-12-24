@@ -29,7 +29,7 @@ class Jtts(
     private var utteranceId = "jarvis_utterance"
 
     init {
-        tts.setOnUtteranceProgressListener(object : UtteranceProgressListener {
+        tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {}
             override fun onDone(utteranceId: String?) {
                 _isSpeaking.value = false
