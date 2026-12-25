@@ -1,0 +1,11 @@
+# Build outputs
+app/build/
+
+# Local configuration (never commit)
+local.properties
+
+# IDE workspace
+.idea/
+
+# Gradle distribution ZIP (not the wrapper — CI provides Gradle via setup-gradle@v4)
+gradle-8.2-all.zip

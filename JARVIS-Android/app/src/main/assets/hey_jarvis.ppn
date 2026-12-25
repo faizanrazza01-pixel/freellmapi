@@ -1,0 +1,15 @@
+# PLACEHOLDER: This is NOT a valid Porcupine keyword model (.ppn)
+#
+# To generate a real model:
+# 1. Go to https://console.picovoice.ai/
+# 2. Create a new Porcupine keyword
+# 3. Train "Hey JARVIS" (or your custom phrase)
+# 4. Download the .ppn file for Android
+# 5. Replace this file with the downloaded model
+#
+# The file must be a valid Porcupine keyword model binary.
+# This placeholder will cause Porcupine initialization to fail until replaced.
+#
+# Access key (PORCUPINE_ACCESS_KEY) also needs to be set in WakeWordService.kt
+# Get it from the Picovoice console.
+PLACEHOLDER_PPN_FILE

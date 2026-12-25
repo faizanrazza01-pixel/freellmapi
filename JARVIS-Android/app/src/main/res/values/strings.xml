@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">JARVIS 2.0</string>
+    <string name="settings">Settings</string>
+    <string name="chat">Chat</string>
+    <string name="voice">Voice</string>
+    <string name="send">Send</string>
+    <string name="message_placeholder">Message JARVIS...</string>
+    <string name="wake_word_phrase">Hey JARVIS</string>
+</resources>
