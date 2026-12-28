@@ -129,17 +129,17 @@ fun VoiceScreen(
     onSpeakClicked: () -> Unit,
     onStopSpeaking: () -> Unit,
 ) {
-    val (isListening, setIsListening) = remember { mutableStateOf(false) }
-    val (transcript, setTranscript) = remember { mutableStateOf("") }
-    val (response, setResponse) = remember { mutableStateOf("") }
-    val (isSpeaking, setIsSpeaking) = remember { mutableStateOf(false) }
+    val isListening = remember { mutableStateOf(false) }
+    val transcript = remember { mutableStateOf("") }
+    val response = remember { mutableStateOf("") }
+    val isSpeaking = remember { mutableStateOf(false) }
 
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
         JarvisOrb(
-            state = if (isListening) OrbState.LISTENING else if (isSpeaking) OrbState.SPEAKING else OrbState.IDLE,
+            state = if (isListening.value) OrbState.LISTENING else if (isSpeaking.value) OrbState.SPEAKING else OrbState.IDLE,
             mode = OrbMode.MODE_B,
             size = OrbSize.LARGE,
             modifier = Modifier
@@ -147,18 +147,18 @@ fun VoiceScreen(
                 .clickable(onClick = { onSpeakClicked() })
         )
 
-        if (transcript.isNotEmpty()) {
+        if (transcript.value.isNotEmpty()) {
             androidx.compose.material3.Text(
-                text = "You: $transcript",
+                text = "You: ${transcript.value}",
                 style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
                 color = JarvisTheme.ACCENT_CYAN,
                 modifier = Modifier.padding(top = 24.dp),
             )
         }
 
-        if (response.isNotEmpty()) {
+        if (response.value.isNotEmpty()) {
             androidx.compose.material3.Text(
-                text = "JARVIS: $response",
+                text = "JARVIS: ${response.value}",
                 style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
                 color = JarvisTheme.ACCENT_PURPLE,
                 modifier = Modifier.padding(top = 8.dp),
@@ -170,7 +170,7 @@ fun VoiceScreen(
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 40.dp),
         ) {
             androidx.compose.material3.Text(
-                text = if (isListening) "Listening..." else "Tap to Speak",
+                text = if (isListening.value) "Listening..." else "Tap to Speak",
                 style = androidx.compose.material3.MaterialTheme.typography.bodyLarge,
                 color = Color.White,
             )

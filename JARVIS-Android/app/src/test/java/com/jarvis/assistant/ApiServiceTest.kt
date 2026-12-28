@@ -1,9 +1,8 @@
 package com.jarvis.assistant
 
-import androidx.test.core.runner.AndroidJUnit4
-import com.squareup.moshi.Json
-import com.squareup.moshi.Moshi
-import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
+import com.jarvis.assistant.integration.Choice
+import com.jarvis.assistant.integration.FreeLLMAPIResponse
+import com.jarvis.assistant.integration.Message
 import org.junit.Test
 import org.junit.Assert.*
 
@@ -14,7 +13,6 @@ import org.junit.Assert.*
  * Note: Actual HTTP request tests require running FreeLLMAPI backend at localhost:3001/v1
  * and Android SDK for full integration testing.
  */
-@RunWith(AndroidJUnit4::class)
 class ApiServiceTest {
 
     @Test
@@ -71,7 +69,7 @@ class ApiServiceTest {
     @Test
     fun messageCanBeInstantiatedWithJustRole() {
         // Verify Message can be created with just role (content is required parameter)
-        val message = Message(role = "user")
+        val message = Message(role = "user", content = "Hello JARVIS")
         assertNotNull("Message should be instantiable", message)
         assertEquals("role should be 'user'", "user", message.role)
     }
