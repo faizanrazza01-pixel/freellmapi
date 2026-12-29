@@ -17,7 +17,7 @@ import java.nio.charset.Charset
 object StartupDiagnostics {
 
     private const val TAG = "StartupDiagnostics"
-    private val FILE_NAME = "JARVIS-startup-log.txt"
+    private const val FILE_NAME = "JARVIS-startup-log.txt"
 
     enum class EventType {
         APPLICATION_ON_CREATE,
@@ -45,13 +45,15 @@ object StartupDiagnostics {
 
     private val events = mutableListOf<Event>()
 
-    /** Record a single startup/lifecycle event. */
+    /** Record a single startup/lifecycle event (thread-safe). */
     fun recordEvent(eventType: EventType, message: String? = null, exception: String? = null, navigationDestination: String? = null) {
-        events.add(Event(eventType, System.currentTimeMillis(), message, exception, navigationDestination))
+        synchronized(events) {
+            events.add(Event(eventType, System.currentTimeMillis(), message, exception, navigationDestination))
+        }
     }
 
-    /** Returns all recorded events. */
-    fun getEvents(): List<Event> = events.toList()
+    /** Returns all recorded events (thread-safe). */
+    fun getEvents(): List<Event> = synchronized(events) { events.toList() }
 
     private fun formatEvent(event: Event): String {
         return listOf(
@@ -65,7 +67,7 @@ object StartupDiagnostics {
 
     /** Export the recorded events to the public Downloads folder as "JARVIS-startup-log.txt". */
     fun exportReportToDownloads(context: Context) {
-        val logText = events.joinToString("\n") { formatEvent(it) }
+        val logText = synchronized(events) { events.joinToString("\n") { formatEvent(it) } }
         val contentResolver = context.contentResolver
 
         // MediaStore public Downloads URI is available on API 29+. Guard for minSdk 24.
@@ -77,8 +79,9 @@ object StartupDiagnostics {
                 }
                 val fileUri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv) ?: return
                 val out = contentResolver.openOutputStream(fileUri) ?: return
-                out.write(logText.toByteArray(Charset.defaultCharset()))
-                out.close()
+                out.use {
+                    it.write(logText.toByteArray(Charset.defaultCharset()))
+                }
                 Log.d(TAG, "Diagnostic report exported to Downloads via MediaStore: $fileUri")
                 return
             } catch (e: Exception) {

@@ -8,7 +8,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -29,14 +28,14 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-    private val isPermissionGranted = mutableStateOf<Boolean>(
-        checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-    )
+    private val isPermissionGranted = mutableStateOf<Boolean>(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         StartupDiagnostics.recordEvent(StartupDiagnostics.EventType.ACTIVITY_ON_CREATE)
         super.onCreate(savedInstanceState)
         StartupDiagnostics.recordEvent(StartupDiagnostics.EventType.SET_CONTENT)
+        // Initialize permission after Activity.attach() so checkSelfPermission() works
+        isPermissionGranted.value = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         setContent {
             JarvisMaterialTheme {
                 val navController = rememberNavController()
