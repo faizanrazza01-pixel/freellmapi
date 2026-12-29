@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.Jarvis" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/jarvis_background_dark</item>
+    </style>
+    <style name="Theme.Jarvis.Voice" parent="Theme.Jarvis">
+    </style>
+</resources>

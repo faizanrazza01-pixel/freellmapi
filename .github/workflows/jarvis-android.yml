@@ -1,0 +1,49 @@
+name: JARVIS Android APK Build
+
+on:
+  push:
+    branches:
+      - main
+      - jarvis-2.0-android
+    paths:
+      - 'JARVIS-Android/**'
+      - '.github/workflows/jarvis-android.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-34 platform-tools build-tools;34.0.0'
+
+      - name: Accept Android licenses
+        run: yes | sdkmanager --licenses
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.2'
+
+      - name: Build Debug APK
+        run: gradle assembleDebug --no-daemon
+        working-directory: JARVIS-Android
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-debug-APK
+          path: JARVIS-Android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
