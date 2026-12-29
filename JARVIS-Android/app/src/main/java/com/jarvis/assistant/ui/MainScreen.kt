@@ -10,9 +10,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -25,15 +23,26 @@ import com.jarvis.assistant.ui.theme.OrbState
 
 /**
  * Main JARVIS screen: shows a microphone-permission prompt until the user
- * grants RECORD_AUDIO, then shows the animated orb.
+ * grants RECORD_AUDIO, then shows the animated orb and navigates to ChatScreen.
  */
 @Composable
 fun MainScreen(
     onWakeWordEnabled: () -> Unit,
     isPermissionGranted: Boolean,
+    navigateToChat: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val showPermissionPrompt by remember { mutableStateOf(!isPermissionGranted) }
+    // Reactively observe permission state so the prompt disappears once granted,
+    // then automatically load the main UI (ChatScreen).
+    val showPermissionPrompt = !isPermissionGranted
+    val hasNavigated by remember { mutableStateOf(false) }
+
+    LaunchedEffect(isPermissionGranted) {
+        if (isPermissionGranted && !hasNavigated) {
+            hasNavigated = true
+            navigateToChat()
+        }
+    }
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -71,6 +80,12 @@ fun MainScreen(
                 mode = OrbMode.MODE_A,
                 size = OrbSize.MEDIUM
             )
+            Button(
+                onClick = { navigateToChat() },
+                modifier = Modifier.padding(vertical = 16.dp)
+            ) {
+                Text(text = "Open Chat", fontSize = 18.sp)
+            }
         }
     }
 }

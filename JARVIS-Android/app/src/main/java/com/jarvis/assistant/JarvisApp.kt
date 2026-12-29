@@ -12,6 +12,9 @@ class JarvisApp : Application() {
         super.onCreate()
         com.jarvis.assistant.service.NotificationHelper.createNotificationChannels(this)
         initializeSecureStorage()
+        com.jarvis.assistant.StartupDiagnostics.recordEvent(
+            com.jarvis.assistant.StartupDiagnostics.EventType.APPLICATION_ON_CREATE
+        )
     }
 
     private fun initializeSecureStorage() {
