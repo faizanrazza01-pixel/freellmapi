@@ -11,6 +11,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -35,7 +39,7 @@ fun MainScreen(
     // Reactively observe permission state so the prompt disappears once granted,
     // then automatically load the main UI (ChatScreen).
     val showPermissionPrompt = !isPermissionGranted
-    val hasNavigated by remember { mutableStateOf(false) }
+    var hasNavigated by remember { mutableStateOf(false) }
 
     LaunchedEffect(isPermissionGranted) {
         if (isPermissionGranted && !hasNavigated) {
